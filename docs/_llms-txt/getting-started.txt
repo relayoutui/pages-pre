@@ -1,0 +1,1550 @@
+<SYSTEM>Getting started: the idea, installing, rl-div in a shadow root, React and Vue, composing pages with recipes, Relayout beside other CSS, and the agent skill</SYSTEM>
+
+# Rethink the layout
+
+> Relayout takes the parts of flexbox and grid that position elements and gives each a fixed name and behavior: four layouts, utilities for spacing, and extras.
+
+Relayout takes the parts of flexbox and grid that position elements and applies them in a simple, repeatable, predictable way.
+
+Four layouts set the direction. Utilities adjust the positioning: gap, padding, alignment, wrapping, scrolling, sticking and size. Optional extras add the fine touch. Layouts adapt to the space they have.
+
+## The idea
+
+Most of layout is positioning: what sits beside what, what sits under what, how far apart, what lines up. Flexbox and grid can do all of it, with dozens of properties and many ways to say the same thing. Relayout keeps the few that cover positioning and gives each one a fixed name and a fixed behavior.
+
+## Four layouts
+
+* **[Column](/docs/layouts/column/)** stacks items vertically.
+* **[Row](/docs/layouts/row/)** places items side by side, and wraps them when they don’t fit.
+* **[Grid](/docs/layouts/grid/)** places items in equal cells, as many per line as the width allows.
+* **[Frame](/docs/layouts/frame/)** centers its content in the space of its parent.
+
+An element takes one layout. You build the complex ones by nesting: a page is a column, its header is a row, its cards are a grid, and each card is a column. [Composition](/docs/composition/) builds up from one layout to a full page, and ends with [recipes](/docs/composition/#recipes) for the common ones.
+
+## Utilities
+
+A layout sets the direction. Utilities adjust the positioning: [gap](/docs/utilities/gap/), [align](/docs/utilities/align/) and [justify](/docs/utilities/justify/), [padding](/docs/utilities/padding/), [size](/docs/utilities/width/), [wrapping](/docs/utilities/wrapping/), [fill and scroll](/docs/utilities/height/), and [sticky](/docs/utilities/sticky/). Each utility has one job and one name. `rl-gap-m` is the same gap on every page.
+
+Sizes come from a scale of named steps, `xs` to `2xl`. Gap, padding and radius share one spacing scale (which also has `0`), and width and grid cells each have their own. Every step is a CSS variable, so you change the scale once and every page follows.
+
+## Extras
+
+Extras add the fine touch: [border](/docs/extras/border/), [radius](/docs/extras/radius/), the [divider](/docs/extras/divider/) line, a [palette](/docs/extras/palette/) of colors, [fonts](/docs/extras/fonts/) and [shadows](/docs/extras/shadows/). They are optional: nothing changes on a page until you add the class.
+
+## Why it holds together
+
+* **Simple:** four layouts and a short list of utilities. You write no `display`, no `flex-wrap` and no breakpoints.
+* **Repeatable:** the same classes give the same arrangement anywhere. Gap and padding come from one scale, so spacing lines up without measuring.
+* **Predictable:** the parent decides. A row wraps, a column stretches, a fill grows along its parent’s direction, and a grid fits as many cells as the width allows. Read the classes and you know the result.
+* **Responsive:** wrapping rows and fitting grids adapt to the space they get, so a layout follows its container, not the screen.
+
+## Where it stops
+
+Relayout handles positioning, and it adapts by wrapping and fitting, not by breakpoints. The extras give the common colors, fonts and shadows a name, but the look of your components is yours, in whatever CSS you already use.
+
+These are the things it has no class for, each with the CSS to write. Write it in your own stylesheet, and keep Relayout for everything around it.
+
+* **A change at a width.** Hiding an element on a phone, or turning a row into a column all at once, needs a media query, or a container query to follow the width of an element instead of the window’s. The [menu and the drawer](/docs/composition/#header-links-that-collapse-into-a-menu) recipes are built this way.
+
+  ```css
+  @media (max-width: 40rem) {
+      .sidebar { display: none; }
+      .rl-row.switcher { flex-direction: column; align-items: stretch; }
+  }
+  ```
+
+* **Set columns and spans.** A grid fits as many equal cells as the width allows. A set number of columns, a column twice as wide, or a cell across the whole line is `grid-template-columns` and `grid-column`, on a grid of Relayout’s or of your own.
+
+  ```css
+  .three { grid-template-columns: repeat(3, 1fr); }
+  .main-and-side { grid-template-columns: 2fr 1fr; }
+  .wide { grid-column: span 2; }
+  .whole { grid-column: 1 / -1; }
+  ```
+
+* **A sidebar’s width.** A sidebar has no standard width, so the number is yours. `rl-width-xs` gives 20rem (320px) when that suits.
+
+  ```css
+  .sidebar { width: 14rem; }
+  ```
+
+* **A shape for media.** `rl-frame` fits an image inside its parent and leaves empty bands. A ratio and a crop are lines on the image.
+
+  ```css
+  img.cover { aspect-ratio: 16 / 9; width: 100%; object-fit: cover; }
+  img.avatar { aspect-ratio: 1; object-fit: cover; }
+  ```
+
+* **Badges, dropdowns and dialogs.** Anything laid over the page needs `position: absolute` against a parent that has `position: relative`, and the corner, the offset and the layer are yours. The `<dialog>` element does a dialog.
+
+  ```css
+  .has-badge { position: relative; }
+  .badge { position: absolute; top: 0; right: 0; }
+  ```
+
+* **Equal shares.** Several `rl-width-fill` elements of a row share the width equally, but several `rl-height-fill` elements of a column share the height by their content. Panes of equal height, one above the other, take `flex: 1 1 0` on each, with `rl-scroll` on any that can run long. [Fill and scroll](/docs/utilities/height/) says what the classes do.
+
+  ```css
+  .pane { flex: 1 1 0; min-height: 0; } /* min-width: 0 for panes side by side */
+  ```
+
+* **A value outside a scale.** The spacing, text, width and grid scales are closed on purpose, so a page stays consistent and a value of your own is easy to find. A step between two, or beyond the last, is a line of CSS, or a change of the step’s variable for the whole page.
+
+  ```css
+  .card { padding: 12px; }
+  :root { --rl-space-m: 0.75rem; }
+  ```
+
+For any layout, consider using Relayout. Most of the time, you will find that it just works. When it does not, the CSS above is all it takes. [Reference](/docs/reference/) lists every class and variable.
+
+# Installation
+
+> Install Relayout from a CDN, as a local CSS file, or with npm and Sass, which embeds it in your own CSS. rl-div loads from a script beside the CSS.
+
+You can load Relayout from a CDN, as a local CSS file in your project, or with `npm` and a tool such as Sass that embeds Relayout in your own CSS.
+
+Relayout is before 1.0, so a release can rename classes. Each example below names a version: use the one your project was written for, and move to a newer one on purpose. The [changelog](/docs/changelog/) lists the changes.
+
+## Browsers
+
+Relayout supports the current versions of Chrome, Edge, Firefox and Safari. Its tests run in Chrome, Firefox and WebKit, the engine of Safari, on every change.
+
+## CDN installation
+
+Add the following code to your page in the `<head>` section, where `0.8.2` is the version to load.
+
+```plaintext
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@relayoutui/relayout@0.8.2/dist/css/relayout.css" />
+```
+
+## Local installation
+
+Download the CSS file from the CDN, `https://cdn.jsdelivr.net/npm/@relayoutui/relayout@0.8.2/dist/css/relayout.css`, and link it in your project. Include it in the build.
+
+```plaintext
+<link rel="stylesheet" href="assets/vendors/relayout-0.8.2/relayout.css" />
+```
+
+## Web components
+
+[`rl-div`](/docs/web-components/), the element for markup inside a shadow root, is a script that you load beside the CSS. From the CDN, `relayout.bundle.js` is one file with everything it needs, [Lit](https://lit.dev) included. With npm, the package depends on Lit and npm installs it with the package, so your bundler includes one copy of Lit for your code and for Relayout. [Web components](/docs/web-components/#loading) has the code to load it.
+
+## npm installation
+
+To embed Relayout in your own CSS, or to import it from your code, use npm.
+
+If your project does not have a `package.json` file, you can create one using `npm init`.
+
+Embedding the CSS with Sass needs Relayout only when you build, so install it as a dev dependency.
+
+```plaintext
+npm install @relayoutui/relayout --save-dev
+```
+
+A project that imports [`rl-div`](/docs/web-components/), whose script runs in the browser, installs it as a dependency instead: `npm install @relayoutui/relayout`.
+
+Create the file which will import Relayout (e.g. `scss/app.scss`):
+
+```plaintext
+@use "@relayoutui/relayout/dist/css/relayout";
+
+
+// ...rest of CSS code
+```
+
+The package ships its compiled CSS in `dist/css/relayout.css`, which Sass loads from `node_modules`, as in the command below.
+
+### With a bundler
+
+A bundler such as Vite or webpack can load the CSS from your code. The package exports it as `@relayoutui/relayout/relayout.css`:
+
+```js
+import '@relayoutui/relayout/relayout.css';
+```
+
+Import `rl-div` the same way, once, anywhere in your code:
+
+```js
+import '@relayoutui/relayout';
+```
+
+### Using `sass` to build CSS
+
+Install `sass` as a dev dependency.
+
+```plaintext
+npm install sass --save-dev
+```
+
+Run the following command to build your `app.css`. `npx` runs the `sass` you installed in `node_modules`, and `--load-path=node_modules` instructs Sass to search `node_modules` for Relayout.
+
+```plaintext
+npx sass --load-path=node_modules scss/app.scss assets/css/app.css
+```
+
+Add a `build-css` script to your `package.json` to build your SCSS into CSS:
+
+```plaintext
+{
+  "name": "myapp",
+  "scripts": {
+    "build-css": "sass --load-path=node_modules scss/app.scss assets/css/app.css"
+  },
+  "devDependencies": {
+    "@relayoutui/relayout": "^0.8.2",
+    "sass": "^1.93.3"
+  }
+}
+```
+
+Now you can run `npm run build-css`.
+
+## Checking the class names
+
+A class that Relayout doesn’t have does nothing and shows no error. To find one in your project:
+
+```plaintext
+npx @relayoutui/relayout check src
+```
+
+It lists each `rl-` class, `--rl-` variable and `<rl->` element that the installed version doesn’t have, with its file, line and column and the name to write: the class a typo was meant to be, the sizes of a family, or what replaced a name Relayout dropped. It exits with 1 when it finds one, so it can run in CI.
+
+It takes files and folders, and reads a folder with its subfolders, except `node_modules` and folders whose name starts with a dot. It reads any kind of file: HTML, JSX, Vue, CSS and the rest. In a project that loads Relayout from a CDN, with no package installed, `npx` fetches the latest release and checks against it.
+
+## Existing projects
+
+Relayout loads beside Bootstrap, Tailwind or your own CSS. See [Using Relayout in an existing project](/docs/existing-projects/).
+
+# Agent skill
+
+> The Relayout agent skill teaches Claude Code, Codex, Cursor and Copilot to lay out pages with the classes, check the names and look at the page.
+
+The Relayout agent skill teaches an AI coding agent, such as Claude Code, Codex, Cursor or GitHub Copilot, to lay out pages with Relayout. The agent writes the markup with the classes, checks the class names, looks at the page at a phone and a desktop width, and fixes what it finds.
+
+## What it does
+
+Ask the agent for a page, or a part of one, in your own words:
+
+* **A page.** “A landing page with a hero, three features side by side and the pricing plans.” The agent writes the markup with the four layouts, which adapt to a phone on their own.
+* **An app shell.** “A top bar, the navigation on the left, and a main area that scrolls on its own.” The agent picks the height of the window, the row that doesn’t wrap and the area that scrolls.
+* **A change.** “Put the form in two columns that stack on a phone.” The agent changes the classes, and writes CSS of its own only where Relayout has no class.
+
+The skill is a folder in the [Agent Skills](https://agentskills.io) format, which Claude Code, Codex, Cursor, GitHub Copilot and other agents read. An agent loads it when a task is about a page with Relayout, as the skill’s description says. It holds what each class does, the rules that depend on the parent, patterns for headers, sidebars, app shells, forms and cards, and the CSS to write [where Relayout stops](/docs/introduction/#where-it-stops).
+
+## Install
+
+With the GitHub CLI, which asks which agent the skill is for and whether to install it in the project or for all your projects; `--agent claude-code` and `--scope project` answer both:
+
+```bash
+gh skill install relayoutui/relayout-skills relayout
+```
+
+Or with the `skills` command, which puts the skill where each agent looks:
+
+```bash
+npx skills add relayoutui/relayout-skills --skill relayout
+```
+
+Or copy the [relayout folder](https://github.com/relayoutui/relayout-skills/tree/main/skills/relayout) of `relayoutui/relayout-skills` into your agent’s skills folder, such as `.claude/skills/` in your project for Claude Code.
+
+`npx skills add` and a copy put the skill in your project, so it goes with its repository, and so does `gh skill install` with `--scope project`. `gh skill install --scope user` and `npx skills add -g` install it for all your projects.
+
+## The loop
+
+What the skill has the agent do each time:
+
+1. Write or change the markup with the classes, and look up a class it isn’t sure of.
+2. Check the names with the [check command](/docs/install/#checking-the-class-names): `npx @relayoutui/relayout check src`. A class that Relayout doesn’t have does nothing and shows no error; the command lists each one with the name to write.
+3. Look at the page. A script of the skill takes pictures of it at a phone width (375 px) and a desktop width (1280 px), and at the desktop width in dark mode, and measures in the same browser what a picture can hide: a page wider than the phone, an element with content and no height, a margin that adds to the gap of a layout, and `relayout.css` not loaded. The agent reads the pictures and compares them with what you asked.
+4. Tell you what changed, which widths it looked at, and what it couldn’t check.
+
+The script needs Playwright in the project, which the agent installs with `npm install --no-save playwright`, and a browser for it: Playwright’s Chromium or Google Chrome. A page of an app needs its dev server, which the agent starts.
+
+## Update
+
+The skill in `relayoutui/relayout-skills` is the one of the latest Relayout release. To update an installed copy:
+
+```bash
+gh skill update relayout
+```
+
+```bash
+npx skills update relayout
+```
+
+## Without the skill
+
+An agent can read the docs as text instead: [relayout.net/llms.txt](https://relayout.net/llms.txt) lists them, and [llms-full.txt](https://relayout.net/docs/llms-full.txt) is every page in one file.
+
+# Composition
+
+> Build interfaces step by step by nesting layouts and adding utilities, from one column to a full page, with the common patterns, recipes and practices.
+
+This page builds interfaces step by step, from one layout to a full page, and ends with recipes for the common needs.
+
+## Building blocks
+
+Every layout element has two parts:
+
+**1. Layout class** - defines the arrangement pattern (only one per element):
+
+```html
+<div class="rl-column">...</div>
+<div class="rl-row">...</div>
+<div class="rl-grid">...</div>
+```
+
+**2. Utility classes** - customize the layout (multiple can be applied):
+
+```html
+<div class="rl-column rl-gap-m rl-padding-l rl-border">...</div>
+```
+
+## Simple composition
+
+Start with a basic column and add utilities:
+
+Source code
+
+```html
+<div class="rl-column rl-gap-m rl-padding-l rl-border rl-radius-m">
+    <div>Item 1</div>
+    <div>Item 2</div>
+    <div>Item 3</div>
+</div>
+```
+
+The utilities enhance the layout:
+
+* `rl-gap-m` adds spacing between items
+* `rl-padding-l` adds internal padding
+* `rl-border` adds a border
+* `rl-radius-m` rounds the corners
+
+## Nesting layouts
+
+Nest different layouts to create structure:
+
+Source code
+
+```html
+<div class="rl-column rl-gap-l rl-padding-l rl-border rl-radius-m">
+    <div>Column container</div>
+    <div class="rl-row rl-gap-m">
+        <div>Tag 1</div>
+        <div>Tag 2</div>
+        <div>Tag 3</div>
+    </div>
+    <div class="rl-row rl-justify-between rl-gap-m">
+        <div>Left</div>
+        <div>Right</div>
+    </div>
+</div>
+```
+
+A column contains two rows, one of them with its items pushed apart - each layout maintains its own behavior.
+
+## Progressive enhancement
+
+Build complexity incrementally by adding utilities:
+
+**Step 1: Basic structure**
+
+Source code
+
+```html
+<div class="rl-row">
+    <div>Logo</div>
+    <div class="rl-width-fill">Navigation</div>
+</div>
+```
+
+**Step 2: Add spacing**
+
+Source code
+
+```html
+<div class="rl-row rl-gap-m">
+    <div>Logo</div>
+    <div class="rl-width-fill">Navigation</div>
+</div>
+```
+
+**Step 3: Add visual styling**
+
+Source code
+
+```html
+<div class="rl-row rl-gap-m rl-padding-m rl-border rl-radius-m">
+    <div>Logo</div>
+    <div class="rl-width-fill">Navigation</div>
+</div>
+```
+
+## Header composition
+
+Nest a row in a row for a navigation header:
+
+Source code
+
+```html
+<div class="rl-row rl-gap-m rl-padding-m rl-border rl-radius-m">
+    <div style="font-weight: bold;">Brand</div>
+    <div class="rl-row rl-gap-m rl-width-fill">
+        <div>Home</div>
+        <div>Products</div>
+        <div>About</div>
+        <div>Contact</div>
+    </div>
+</div>
+```
+
+The outer row positions brand and navigation, and the menu row takes the remaining width with `rl-width-fill` and handles the menu items.
+
+## Card composition
+
+Column with nested layouts creates a card:
+
+Source code
+
+```html
+<div class="rl-column rl-gap-m rl-padding-l rl-border rl-radius-m">
+    <div style="font-weight: bold;">Card Title</div>
+    <div class="rl-divider"></div>
+    <div>Card content goes here with enough text to show the layout structure.</div>
+    <div class="rl-row rl-gap-s">
+        <div class="rl-border rl-padding-s rl-radius-s">Tag 1</div>
+        <div class="rl-border rl-padding-s rl-radius-s">Tag 2</div>
+    </div>
+    <div class="rl-divider"></div>
+    <div class="rl-row rl-justify-between rl-gap-m">
+        <div>Date: Feb 14</div>
+        <div>Author: John</div>
+    </div>
+</div>
+```
+
+Multiple layouts compose a rich card interface: column for vertical flow, dividers for separation, rows for tags and for metadata pushed apart.
+
+## Grid of cards
+
+Nest card composition inside a grid:
+
+Source code
+
+```html
+<div class="rl-grid rl-gap-m">
+    <div class="rl-column rl-gap-s rl-padding-m rl-border rl-radius-m">
+        <div style="font-weight: bold;">Card 1</div>
+        <div>Content for card one</div>
+        <div class="rl-row rl-gap-s">
+            <div class="rl-border rl-padding-s rl-radius-s">New</div>
+        </div>
+    </div>
+    <div class="rl-column rl-gap-s rl-padding-m rl-border rl-radius-m">
+        <div style="font-weight: bold;">Card 2</div>
+        <div>Content for card two</div>
+        <div class="rl-row rl-gap-s">
+            <div class="rl-border rl-padding-s rl-radius-s">Popular</div>
+        </div>
+    </div>
+    <div class="rl-column rl-gap-s rl-padding-m rl-border rl-radius-m">
+        <div style="font-weight: bold;">Card 3</div>
+        <div>Content for card three</div>
+        <div class="rl-row rl-gap-s">
+            <div class="rl-border rl-padding-s rl-radius-s">Featured</div>
+        </div>
+    </div>
+</div>
+```
+
+The grid gives each card a cell of the same width, while each card is a column internally.
+
+## Form composition
+
+Column creates vertical form flow with varied input patterns:
+
+Source code
+
+```html
+<div class="rl-column rl-gap-l rl-padding-l rl-border rl-radius-m">
+    <div style="font-weight: bold; font-size: 1.2em;">Contact Form</div>
+    <div class="rl-column rl-gap-s">
+        <div>Name</div>
+        <div class="rl-border rl-padding-m rl-radius-s">Input field</div>
+    </div>
+    <div class="rl-column rl-gap-s">
+        <div>Email</div>
+        <div class="rl-border rl-padding-m rl-radius-s">Input field</div>
+    </div>
+    <div class="rl-column rl-gap-s">
+        <div>Message</div>
+        <div class="rl-border rl-padding-m rl-radius-s" style="min-height: 5em;">Textarea field</div>
+    </div>
+    <div class="rl-row rl-justify-end rl-gap-m">
+        <div class="rl-border rl-padding-m rl-radius-s">Cancel</div>
+        <div class="rl-border rl-padding-m rl-radius-s">Submit</div>
+    </div>
+</div>
+```
+
+Column for vertical fields, and a row justified to the end for the buttons.
+
+## Sidebar layout composition
+
+Combine multiple layouts for a complete page structure:
+
+Source code
+
+```html
+<div class="rl-column rl-border rl-radius-m">
+    <div class="rl-row rl-gap-m rl-padding-m rl-border">
+        <div style="font-weight: bold;">Application</div>
+        <div class="rl-row rl-gap-m rl-width-fill">
+            <div>Search</div>
+            <div>Profile</div>
+        </div>
+    </div>
+    <div class="rl-row rl-gap-0">
+        <div class="rl-column rl-gap-m rl-padding-m rl-border" style="min-width: 12em;">
+            <div style="font-weight: bold;">Navigation</div>
+            <div class="rl-divider"></div>
+            <div>Dashboard</div>
+            <div>Projects</div>
+            <div>Settings</div>
+        </div>
+        <div class="rl-column rl-gap-m rl-padding-l rl-width-fill">
+            <div style="font-weight: bold; font-size: 1.2em;">Page Title</div>
+            <div>Main content area shows the power of composition. Multiple simple layouts combine to create complex interfaces.</div>
+            <div class="rl-grid rl-gap-m">
+                <div class="rl-border rl-padding-m rl-radius-m">Widget 1</div>
+                <div class="rl-border rl-padding-m rl-radius-m">Widget 2</div>
+            </div>
+        </div>
+    </div>
+</div>
+```
+
+Outer column for vertical sections, a row for the header, a row for sidebar and content, grid for widgets.
+
+## Responsive by default
+
+Composition creates naturally responsive layouts:
+
+Source code
+
+```html
+<div class="rl-column rl-gap-m">
+    <div class="rl-row rl-gap-m rl-padding-m rl-border rl-radius-m">
+        <div>Rows wrap automatically</div>
+        <div>when space runs out</div>
+        <div>no media queries needed</div>
+        <div>resize to see</div>
+    </div>
+    <div class="rl-row rl-gap-m rl-padding-m rl-border rl-radius-m">
+        <div>Logo</div>
+        <div class="rl-width-fill">Fill elements wrap when narrow</div>
+    </div>
+    <div class="rl-grid rl-gap-m rl-padding-m rl-border rl-radius-m">
+        <div>Grids adjust</div>
+        <div>cells per line</div>
+        <div>automatically</div>
+    </div>
+</div>
+```
+
+Layouts adapt to available space without media queries.
+
+## Constraining composition
+
+Use width utilities to control layout boundaries:
+
+Source code
+
+```html
+<div class="rl-column rl-gap-l rl-width-s rl-center-self">
+    <div class="rl-row rl-gap-m rl-padding-m rl-border rl-radius-m">
+        <div style="font-weight: bold;">Constrained Header</div>
+        <div class="rl-row rl-gap-m rl-width-fill">
+            <div>Nav 1</div>
+            <div>Nav 2</div>
+            <div>Nav 3</div>
+        </div>
+    </div>
+    <div class="rl-column rl-gap-m rl-padding-l rl-border rl-radius-m">
+        <div>Centered content area with maximum width for readability.</div>
+        <div>The width utility constrains the entire composition, and rl-center-self centers it.</div>
+    </div>
+</div>
+```
+
+Width utilities constrain entire composed layouts, and `rl-center-self` centers them.
+
+## Vertical space composition
+
+Combine height utilities with nested layouts:
+
+Source code
+
+```html
+<div class="rl-column" style="height: 20em; border: 1px solid #ccc;">
+    <div class="rl-row rl-justify-between rl-gap-m rl-padding-m rl-border">
+        <div style="font-weight: bold;">Header</div>
+        <div>Actions</div>
+    </div>
+    <div class="rl-row rl-nowrap rl-height-fill">
+        <div class="rl-column rl-gap-m rl-padding-m rl-border rl-height-fill" style="min-width: 10em;">
+            <div>Sidebar</div>
+            <div>Menu 1</div>
+            <div>Menu 2</div>
+        </div>
+        <div class="rl-column rl-gap-m rl-padding-l rl-width-fill rl-height-fill rl-scroll">
+            <div style="font-weight: bold;">Content</div>
+            <div>Fills the available width and height with the fill utilities.</div>
+            <div>Scroll appears if content overflows.</div>
+        </div>
+    </div>
+</div>
+```
+
+Fill and scroll utilities enable full-height application layouts through composition: the inner row takes the height the header leaves, the sidebar stretches to it, and the content takes the rest of the width and scrolls.
+
+## Visual hierarchy through composition
+
+Layer compositions with varying visual weight:
+
+Source code
+
+```html
+<div class="rl-column rl-gap-xl rl-padding-xl rl-border rl-radius-m">
+    <div class="rl-column rl-gap-l rl-padding-l rl-border rl-radius-m">
+        <div style="font-size: 1.2em; font-weight: bold;">Section Level 1</div>
+        <div class="rl-column rl-gap-m rl-padding-m rl-border rl-radius-s">
+            <div style="font-weight: bold;">Section Level 2</div>
+            <div class="rl-row rl-gap-s">
+                <div class="rl-border rl-padding-s rl-radius-s">Item</div>
+                <div class="rl-border rl-padding-s rl-radius-s">Item</div>
+                <div class="rl-border rl-padding-s rl-radius-s">Item</div>
+            </div>
+        </div>
+    </div>
+</div>
+```
+
+Decreasing gap, padding, and radius sizes as you nest creates visual hierarchy.
+
+## Composition patterns
+
+Common composition patterns emerge for different interfaces:
+
+**Navigation pattern:**
+
+```plaintext
+row (container)
+├─ brand/logo
+└─ row, width-fill (menu items)
+```
+
+**Card pattern:**
+
+```plaintext
+column (container)
+├─ title
+├─ divider
+├─ content
+├─ row (tags)
+└─ row, justify-between (metadata)
+```
+
+**Form pattern:**
+
+```plaintext
+column (container)
+├─ column (field group)
+├─ column (field group)
+└─ row, justify-end (actions)
+```
+
+**Dashboard pattern:**
+
+```plaintext
+column (page)
+├─ row, justify-between (header)
+├─ row (content area)
+│  ├─ column (sidebar)
+│  └─ grid, width-fill (widgets)
+└─ column (footer)
+```
+
+## Recipes
+
+Relayout has four layouts, [column](/docs/layouts/column/), [row](/docs/layouts/row/), [grid](/docs/layouts/grid/) and [frame](/docs/layouts/frame/). Common patterns come from combining them with utilities. Each recipe below is a starting point to copy and adjust.
+
+The page recipes use a fixed height in the previews, so they fit on this page. On a real page, the column takes `rl-height-screen-min` or `rl-height-screen` instead, as in the code above each preview ([The height of the window](/docs/utilities/height/#the-height-of-the-window)).
+
+### Header: two groups pushed apart
+
+`rl-justify-between` puts the logo at the start and the navigation at the end. When the header gets too narrow, the navigation wraps below the logo.
+
+Source code
+
+```html
+<header class="rl-row rl-justify-between rl-gap-m">
+    <a>Logo</a>
+    <nav class="rl-row rl-gap-m">
+        <a>Home</a>
+        <a>Docs</a>
+        <a>About</a>
+    </nav>
+</header>
+```
+
+### Header: the last child at the end
+
+`rl-justify-between` puts the first child at the start and the last at the end, which suits two children. With three, each wrapped line is spaced on its own, so nothing lines up. To push one child to the end, group the others: the logo and the links are one row, and the button is the second child.
+
+Source code
+
+```html
+<header class="rl-row rl-justify-between rl-gap-m">
+    <div class="rl-row rl-gap-m">
+        <a>Logo</a>
+        <a>Docs</a>
+        <a>Pricing</a>
+    </div>
+    <button>Sign in</button>
+</header>
+```
+
+### A header that stays
+
+`rl-sticky-top` keeps the header at the top while the page scrolls. Give it a background, such as `rl-bg-surface`, so the content doesn’t show through, and keep it a sibling of the content, not in a wrapper with the elements above it ([Sticky](/docs/utilities/sticky/)).
+
+```html
+<body>
+    <header class="rl-sticky-top rl-bg-surface rl-row rl-justify-between rl-gap-m rl-padding-m rl-border-bottom">…</header>
+    <main>…</main>
+</body>
+```
+
+A preview can’t scroll the window, so this one scrolls an area of its own, which the header sticks to the same way:
+
+Source code
+
+```html
+<div class="rl-column rl-scroll" style="height: 12em;">
+    <header class="rl-sticky-top rl-bg-surface rl-row rl-justify-between rl-gap-m rl-padding-m rl-border-bottom">
+        <strong>Acme</strong>
+        <nav class="rl-row rl-gap-m">
+            <a href="#">Docs</a>
+            <a href="#">Pricing</a>
+        </nav>
+    </header>
+    <main class="rl-column rl-gap-m rl-padding-m">
+        <p>Scroll this area: the header stays at its top.</p>
+        <p>More content, to scroll.</p>
+        <p>More content, to scroll.</p>
+        <p>The end of the content.</p>
+    </main>
+</div>
+```
+
+### Sidebar that moves below the content on narrow screens
+
+The content takes the width the sidebar leaves. It is at least 16rem (256px) wide, so when less is left next to the sidebar, it moves below it and takes the whole width: with a 12em sidebar and `rl-gap-m`, under 456px, which is every phone. The page scrolls as a whole; nothing scrolls inside. Resize the preview to see it wrap.
+
+Source code
+
+```html
+<div class="rl-row rl-align-start rl-gap-m">
+    <aside style="width: 12em;">Sidebar</aside>
+    <main class="rl-width-fill">The main content takes the remaining width, and moves below the sidebar when less than 16rem is left.</main>
+</div>
+```
+
+To keep the content beside the sidebar on narrower screens, set a smaller minimum on the row, such as `style="--rl-fill-min: 12rem;"` ([The minimum in a row that wraps](/docs/utilities/height/#the-minimum-in-a-row-that-wraps)).
+
+### Sidebar after the content
+
+With the sidebar last, it is on the right, and it is the sidebar that moves below the content on a narrow screen.
+
+Source code
+
+```html
+<div class="rl-row rl-align-start rl-gap-m">
+    <main class="rl-width-fill">The main content comes first. On a narrow screen the sidebar moves below it.</main>
+    <aside style="width: 12em;">Sidebar</aside>
+</div>
+```
+
+The order of the markup is the order on a phone. A sidebar on the left that should move below the content on a phone needs CSS of your own, such as `order` in a media or container query.
+
+### A field and a button
+
+The field takes the width the button leaves. `rl-nowrap` keeps them on one line, so the field gets narrower instead of wrapping.
+
+Source code
+
+```html
+<div class="rl-row rl-nowrap rl-gap-m">
+    <input class="rl-width-fill" placeholder="Search" />
+    <button>Search</button>
+</div>
+```
+
+### Labels beside their fields
+
+A label above its field needs no CSS: it is a column. Labels beside their fields, in two aligned columns, are a grid whose first column is as wide as the longest label. Relayout has no class for set columns, so that is one line of your own, on the `rl-grid`: `grid-template-columns: max-content 1fr` ([Where it stops](/docs/introduction/#where-it-stops)). `rl-align-center` lines each label up with its field.
+
+Source code
+
+```html
+<form class="rl-grid rl-align-center rl-gap-m" style="grid-template-columns: max-content 1fr;">
+    <label for="recipe-name">Name</label>
+    <input id="recipe-name" />
+    <label for="recipe-email">Email address</label>
+    <input id="recipe-email" type="email" />
+    <label for="recipe-password">Password</label>
+    <input id="recipe-password" type="password" />
+</form>
+```
+
+### A picture beside text
+
+The picture has a width of its own, and the text takes the width it leaves. The text is at least 16rem (256px) wide, so on a phone it moves below the picture. For the picture on the right, put it last, and it is the picture that moves below the text.
+
+Source code
+
+```html
+<div class="rl-row rl-align-start rl-gap-l">
+    <img src="/docs/frame-landscape.svg" alt="" style="width: 8em;" />
+    <div class="rl-column rl-gap-s rl-width-fill">
+        <strong>A title for the picture</strong>
+        <p>The text takes the width the picture leaves, and moves below it when less than 16rem is left.</p>
+    </div>
+</div>
+```
+
+### Page: footer at the bottom, the page scrolls
+
+The column is at least as tall as the window, with `rl-height-screen-min`, and the main area takes the height the header and footer leave. With more content, the column grows and the page scrolls.
+
+```html
+<div class="rl-column rl-height-screen-min">
+    <header>…</header>
+    <main class="rl-height-fill">…</main>
+    <footer>…</footer>
+</div>
+```
+
+Source code
+
+```html
+<div class="rl-column" style="min-height: 15em;">
+    <header class="rl-padding-m">Header</header>
+    <main class="rl-height-fill rl-padding-m">Main</main>
+    <footer class="rl-padding-m">Footer</footer>
+</div>
+```
+
+To keep the header in view while the page scrolls, give it `rl-sticky-top` and a background, such as `rl-bg-surface` ([Sticky](/docs/utilities/sticky/)).
+
+### A centered sign-in card
+
+One element in the middle of the window: a column as tall as the window, with `rl-align-center` and `rl-justify-center`. The card is `rl-width-xs`, at most 20rem wide and narrower on a phone. `rl-align-center` also centers the text of a column, which the card inherits, so the card takes `rl-text-start` to keep its text at the start.
+
+```html
+<div class="rl-column rl-align-center rl-justify-center rl-height-screen-min rl-padding-l">
+    <form class="rl-column rl-gap-m rl-padding-l rl-border rl-radius-m rl-width-xs rl-text-start">…</form>
+</div>
+```
+
+Source code
+
+```html
+<div class="rl-column rl-align-center rl-justify-center rl-padding-l" style="min-height: 18em;">
+    <form class="rl-column rl-gap-m rl-padding-l rl-border rl-radius-m rl-width-xs rl-text-start">
+        <strong>Sign in</strong>
+        <label class="rl-column rl-gap-xs">Email <input type="email" /></label>
+        <label class="rl-column rl-gap-xs">Password <input type="password" /></label>
+        <button>Sign in</button>
+    </form>
+</div>
+```
+
+### App shell: header and sidebar stay, the sidebar and main area scroll
+
+The column is exactly as tall as the window, with `rl-height-screen`. The row below the header takes the remaining height, and the sidebar and the main area each scroll on their own. The row needs `rl-nowrap`: a row that wraps grows to fit its tallest element, so nothing inside it would scroll.
+
+```html
+<div class="rl-column rl-height-screen">
+    <header>…</header>
+    <div class="rl-row rl-nowrap rl-height-fill">
+        <nav class="rl-height-fill rl-scroll" style="width: 12em;">…</nav>
+        <main class="rl-width-fill rl-height-fill rl-scroll">…</main>
+    </div>
+</div>
+```
+
+Source code
+
+```html
+<div class="rl-column" style="height: 13em;">
+    <header class="rl-padding-m">Header</header>
+    <div class="rl-row rl-nowrap rl-height-fill">
+        <nav class="rl-column rl-gap-s rl-height-fill rl-scroll rl-padding-m" style="width: 12em;">
+            <div>Dashboard</div>
+            <div>Projects</div>
+            <div>Team</div>
+            <div>Analytics</div>
+            <div>Reports</div>
+            <div>Settings</div>
+            <div>Help</div>
+        </nav>
+        <main class="rl-column rl-gap-m rl-width-fill rl-height-fill rl-scroll rl-padding-m">
+            <div>The main area scrolls on its own.</div>
+            <div style="height: 20em;">Tall content</div>
+            <div>The end of the content</div>
+        </main>
+    </div>
+</div>
+```
+
+### Header links that collapse into a menu
+
+Wrapping moves a header’s links below the logo when they don’t fit. To fold them behind a button instead, put the links in a `<details>`. The `<summary>` is the button and the links sit inside it, so nothing points at anything by `id`, and no JavaScript is needed.
+
+This recipe needs a width, which Relayout’s layouts don’t ask for: whether to collapse is a choice, and a layout can’t make it for you. It uses a container query, a CSS rule that reacts to the width of an element instead of the window, so the menu collapses when the area it sits in is narrow, whatever the window’s width. Below `32em` the links are a menu under a ⋮ button, and from `32em` up they sit in the row. Pick your own width. Drag the corner of the preview to make it narrower and wider.
+
+Source code
+
+```html
+<style>
+    .shell {
+        container-type: inline-size;
+    }
+
+
+    .menu {
+        position: relative;
+    }
+
+
+    .menu > summary {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        width: 2.25rem;
+        height: 2.25rem;
+        border: var(--rl-border-default);
+        border-radius: 0.5rem;
+        list-style: none;
+        cursor: pointer;
+    }
+
+
+    .menu > summary::-webkit-details-marker {
+        display: none;
+    }
+
+
+    /* A layer over the page that belongs to the summary: a click outside the menu closes it */
+    .menu[open] > summary::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+    }
+
+
+    .menu > nav {
+        position: absolute;
+        top: calc(100% + 0.5rem);
+        right: 0;
+        z-index: 2;
+        width: max-content;
+        border: var(--rl-border-default);
+        border-radius: 0.5rem;
+        background: var(--rl-color-surface-alt);
+        box-shadow: var(--rl-shadow-m);
+    }
+
+
+    @container (min-width: 32em) {
+        /* The links show inline, whether the details is open or not */
+        .menu::details-content {
+            content-visibility: visible;
+        }
+
+
+        .menu > summary {
+            display: none;
+        }
+
+
+        /* The nav is a column in the menu and a row here: a class can't change with the width */
+        .menu > nav {
+            position: static;
+            flex-direction: row;
+            width: auto;
+            padding: 0;
+            border: 0;
+            background: none;
+            box-shadow: none;
+        }
+    }
+</style>
+
+
+<div class="shell" style="min-height: 13em;">
+    <header class="rl-row rl-nowrap rl-justify-between rl-gap-m rl-padding-m rl-border rl-radius-m">
+        <strong>Acme</strong>
+        <details class="menu">
+            <summary aria-label="Menu">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                    <circle cx="12" cy="5" r="2"/>
+                    <circle cx="12" cy="12" r="2"/>
+                    <circle cx="12" cy="19" r="2"/>
+                </svg>
+            </summary>
+            <nav class="rl-column rl-gap-l rl-padding-l">
+                <a href="#">Product</a>
+                <a href="#">Pricing</a>
+                <a href="#">Docs</a>
+            </nav>
+        </details>
+    </header>
+</div>
+```
+
+* `container-type: inline-size` makes the `.shell` the element the query measures: the menu collapses when the `.shell` is narrow. On a real page it can be the header or the wrapper around the page.
+* `position: relative` on the `<details>` puts the menu under its button.
+* The `::before` layer on the summary covers the page while the menu is open, so a click anywhere outside the menu is a click on the summary, which closes it.
+* `::details-content` is how a closed `<details>` shows its links on wide screens. It is a recent CSS feature, so check it against the browsers you support.
+* Nothing closes the menu on Esc.
+
+The Popover API is the other way to build this. Its `popover` attribute gives Esc to close and keyboard focus handling, and the button names the menu by its `id` in `popovertarget`. It has one catch: a popover that is open when the window becomes wide stays above the page, outside the layout, and only a script can close it.
+
+### Sidebar that collapses into a drawer
+
+The same `<details>` holds a sidebar. Below `32em` a button in the header opens the sidebar as a drawer over the page, header included, with the rest dimmed, and the main area has the full width. From `32em` up the sidebar is a column of the row. Drag the corner of the preview to make it narrower and wider.
+
+Source code
+
+```html
+<style>
+    .shell {
+        position: relative;
+        container-type: inline-size;
+    }
+
+
+    /* Below 32em the button sits at the start of the header, which leaves room for it */
+    .shell > header {
+        min-height: calc(2.25rem + 2 * var(--rl-space-m));
+        padding-left: calc(2.25rem + 2 * var(--rl-space-m));
+    }
+
+
+    .drawer > summary {
+        position: absolute;
+        top: var(--rl-space-m);
+        left: var(--rl-space-m);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        width: 2.25rem;
+        height: 2.25rem;
+        border: var(--rl-border-default);
+        border-radius: 0.5rem;
+        list-style: none;
+        cursor: pointer;
+    }
+
+
+    .drawer > summary::-webkit-details-marker {
+        display: none;
+    }
+
+
+    /* A layer over the window that belongs to the summary: a click on it closes the drawer */
+    .drawer[open] > summary::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        background: hsl(0 0% 0% / 0.5);
+    }
+
+
+    .drawer > aside {
+        position: absolute;
+        inset: 0 auto 0 0;
+        z-index: 2;
+        width: min(12rem, 85%);
+        overflow: auto;
+        border-right: var(--rl-border-default);
+        background: var(--rl-color-surface);
+        box-shadow: var(--rl-shadow-xl);
+    }
+
+
+    @container (min-width: 32em) {
+        .shell > header {
+            min-height: 0;
+            padding-left: var(--rl-space-m);
+        }
+
+
+        .drawer::details-content {
+            content-visibility: visible;
+        }
+
+
+        .drawer > summary {
+            display: none;
+        }
+
+
+        .drawer {
+            align-self: stretch;
+            border-right: var(--rl-border-default);
+        }
+
+
+        .drawer > aside {
+            position: static;
+            width: 12rem;
+            border-right: 0;
+            background: none;
+            box-shadow: none;
+        }
+    }
+</style>
+
+
+<div class="shell rl-column" style="height: 16em;">
+    <header class="rl-row rl-gap-m rl-padding-m rl-border-bottom">
+        <strong>Acme</strong>
+    </header>
+    <div class="rl-row rl-nowrap rl-height-fill">
+        <details class="drawer">
+            <summary aria-label="Sections">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </summary>
+            <aside>
+                <nav class="rl-column rl-gap-m rl-padding-m">
+                    <a href="#">Overview</a>
+                    <a href="#">Layouts</a>
+                    <a href="#">Utilities</a>
+                    <a href="#">Extras</a>
+                    <a href="#">Recipes</a>
+                </nav>
+            </aside>
+        </details>
+        <main class="rl-column rl-gap-m rl-width-fill rl-height-fill rl-scroll rl-padding-m">
+            <div>The main area takes the width the sidebar leaves, and scrolls on its own.</div>
+            <div style="height: 20em;">Tall content</div>
+            <div>The end of the content</div>
+        </main>
+    </div>
+</div>
+```
+
+* Below `32em` the button and the drawer are placed against `.shell`, since nothing between them is positioned: the button over the start of the header, and the drawer over the whole shell, header included. With nothing left in its flow, the `<details>` takes no width in the row, so the main area has the full width.
+* The header’s padding and height leave room for the button. Relayout’s classes can’t do that, since they don’t change with the width.
+* The dimming layer is `position: fixed`, so it covers the whole window, and a click anywhere outside the drawer closes it. Here it covers the preview, which stands for the window.
+* Like the menu, the drawer doesn’t close on Esc, and it shows on wide screens through `::details-content`.
+
+### Equal columns that stack on narrow screens
+
+A grid gives its cells the same width, and moves them to new lines when they no longer fit side by side. The `rl-grid-fit-*` classes set how narrow a cell can get.
+
+Source code
+
+```html
+<div class="rl-grid rl-gap-m">
+    <div>First</div>
+    <div>Second</div>
+    <div>Third</div>
+</div>
+```
+
+### Equal columns that never stack
+
+Fill elements in a row that doesn’t wrap share the width equally, however narrow the row gets.
+
+Source code
+
+```html
+<div class="rl-row rl-nowrap rl-gap-m">
+    <div class="rl-width-fill">First</div>
+    <div class="rl-width-fill">Second</div>
+    <div class="rl-width-fill">Third</div>
+</div>
+```
+
+## Best practices
+
+**1. Start simple, add complexity**
+
+Begin with basic layouts, add utilities and nesting as needed:
+
+Source code
+
+```html
+<div class="rl-column rl-gap-m">
+    <div>Start simple</div>
+    <div class="rl-row rl-gap-s">
+        <div>Add nested</div>
+        <div>layouts</div>
+        <div>progressively</div>
+    </div>
+</div>
+```
+
+**2. Use semantic HTML**
+
+Compose with appropriate HTML elements:
+
+```html
+<header class="rl-row rl-justify-between rl-gap-m rl-padding-m">
+    <h1>Title</h1>
+    <nav class="rl-row rl-gap-m">
+        <a href="#">Link</a>
+    </nav>
+</header>
+```
+
+**3. Consistent spacing**
+
+Use the spacing scale consistently:
+
+Source code
+
+```html
+<div class="rl-column rl-gap-l rl-padding-l rl-border rl-radius-m">
+    <div>Large gaps and padding for major sections</div>
+    <div class="rl-column rl-gap-m rl-padding-m rl-border rl-radius-s">
+        <div>Medium gaps for related content</div>
+        <div class="rl-row rl-gap-s">
+            <div>Small gaps</div>
+            <div>for tight groupings</div>
+        </div>
+    </div>
+</div>
+```
+
+**4. Limit nesting depth**
+
+Keep compositions readable by limiting nesting (typically 3-4 levels):
+
+Source code
+
+```html
+<div class="rl-column rl-gap-m rl-border rl-radius-m rl-padding-m">
+    <div>Level 1: Main container</div>
+    <div class="rl-column rl-gap-s rl-border rl-padding-s">
+        <div>Level 2: Sub-section</div>
+        <div class="rl-row rl-gap-s">
+            <div>Level 3: Items</div>
+            <div>Readable depth</div>
+        </div>
+    </div>
+</div>
+```
+
+**5. Compose for content**
+
+Let content determine layout choices - don’t force patterns that don’t fit your data.
+
+## From simple to complex
+
+The power of composition is building sophisticated interfaces from simple, understandable pieces:
+
+Source code
+
+```html
+<div class="rl-column rl-gap-l rl-border rl-radius-m">
+    <div class="rl-row rl-gap-m rl-padding-m rl-border">
+        <div class="rl-row rl-gap-s">
+            <div style="width: 2em; height: 2em; background: #e0e0e0; border-radius: 0.25rem;"></div>
+            <div style="font-weight: bold;">App</div>
+        </div>
+        <div class="rl-row rl-gap-l rl-nowrap-scroll rl-width-fill">
+            <div>Home</div>
+            <div>Features</div>
+            <div>Pricing</div>
+            <div>Docs</div>
+            <div>Support</div>
+        </div>
+    </div>
+    <div class="rl-column rl-gap-m rl-padding-l">
+        <div style="font-weight: bold; font-size: 1.5em;">Welcome</div>
+        <div>Complex layouts emerge from simple compositions. Each layout class does one thing well.</div>
+        <div class="rl-grid rl-gap-m">
+            <div class="rl-column rl-gap-s rl-padding-m rl-border rl-radius-m">
+                <div style="font-weight: bold;">Feature 1</div>
+                <div>Description text</div>
+            </div>
+            <div class="rl-column rl-gap-s rl-padding-m rl-border rl-radius-m">
+                <div style="font-weight: bold;">Feature 2</div>
+                <div>Description text</div>
+            </div>
+            <div class="rl-column rl-gap-s rl-padding-m rl-border rl-radius-m">
+                <div style="font-weight: bold;">Feature 3</div>
+                <div>Description text</div>
+            </div>
+        </div>
+    </div>
+    <div class="rl-divider"></div>
+    <div class="rl-row rl-justify-between rl-gap-m rl-padding-m">
+        <div>© 2026 App</div>
+        <div class="rl-row rl-gap-m">
+            <div>Privacy</div>
+            <div>Terms</div>
+        </div>
+    </div>
+</div>
+```
+
+This complete page layout uses: column for vertical structure, rows for the header, menus and footer, grid for features, and dividers for separation - all composed together.
+
+# Using Relayout in an existing project
+
+> Add Relayout to a page that already has a CSS framework or your own styles: Relayout places the elements, and your styles decide how they look.
+
+Relayout adds to a page. `relayout.css` styles nothing until a class is added, and every class starts with `rl-` and every custom property with `--rl-`. You can load it beside Bootstrap, Tailwind or your own CSS, and use it for one part of one page.
+
+## Relayout places, your styles decide the look
+
+Relayout decides where elements go: the direction, the gap, the alignment, the size. It does not decide how a component looks. Buttons, inputs, cards and menus keep the style your framework or your CSS gives them.
+
+So put `rl-` classes on the layouts and wrappers around components, not on the components:
+
+```html
+<div class="rl-row rl-justify-end rl-gap-m">
+    <button class="btn btn-secondary">Cancel</button>
+    <button class="btn btn-primary">Save</button>
+</div>
+```
+
+The row places the two buttons, and Bootstrap, in this example, draws them.
+
+* Classes that say where an element sits in its parent, such as `rl-center-self` and `rl-width-fill`, are fine on a component.
+* Padding, border, radius and shadow belong on your own wrappers and panels. A component already has its own.
+* An element with an `rl-` class gets `box-sizing: border-box`, so a component’s width includes its padding and border. Nothing else changes on it: it keeps the focus ring its browser gives it, so a component with `rl-width-fill` still shows where the keyboard is. [Outline](/docs/extras/outline/) takes a ring off with `rl-outline-none`.
+
+## One part of a page at a time
+
+Pick one part, such as a toolbar, a form or a grid of cards, and give it a Relayout layout. The rest of the page stays as it is, and you move on when you want to.
+
+```html
+<section class="rl-column rl-gap-l">
+    <div class="card">...</div>
+    <div class="rl-grid rl-gap-m">
+        <div class="card">...</div>
+        <div class="card">...</div>
+    </div>
+</section>
+```
+
+Where a layout is outside what Relayout does, write plain CSS for that part and keep Relayout for the rest. [Where it stops](/docs/introduction/#where-it-stops) says more.
+
+## Both on one element
+
+Classes from both can sit on one element when they set different properties. `d-flex rl-gap-l` in Bootstrap, or `flex rl-gap-l` in Tailwind, is a flex row from the framework with Relayout’s gap.
+
+Set each property from one source. When both set the same one, for example `p-3` and `rl-padding-m`, one of them wins, and which one depends on the framework, not on the order of the stylesheets:
+
+* With Bootstrap 5.3.8, Bootstrap wins, because its utilities are marked `!important`.
+* With Tailwind CSS 4.3.5, Relayout wins, because Tailwind keeps its utilities in a cascade layer, and layered CSS loses to CSS outside a layer.
+
+## Tailwind classes on a layout
+
+Relayout winning also means that a Tailwind class can’t hide or turn a Relayout layout. `class="rl-row hidden"` stays a flex row, and `flex-col` on it leaves it a row, so `md:hidden` never hides a layout. To let Tailwind’s classes win, load Relayout into a cascade layer of its own, after Tailwind’s `base` and before its `components` and `utilities`:
+
+```css
+@layer theme, base, relayout, components, utilities;
+@import "@relayoutui/relayout/relayout.css" layer(relayout);
+@import "tailwindcss";
+```
+
+The first line sets the order of the layers, so it goes before both imports. Measured with Tailwind CSS 4.3.5: `hidden` and `flex-col` then win on a layout, and `rl-padding-*` and `rl-border` still beat Tailwind’s reset, Preflight, which sets every element’s padding and border to 0 in the `base` layer. In a layer before `base`, Relayout would lose to Preflight, and its padding and borders would be gone. Inside the `relayout` layer, `rl-padding-*` and `rl-radius-*` still beat Relayout’s own defaults.
+
+## Colors, fonts and shadows
+
+The [extras](/docs/extras/palette/) are optional. If your framework owns the colors, fonts and shadows, add no `rl-bg-*`, `rl-color-*`, `rl-font-*` or `rl-shadow-*` class, and the palette stays as unused variables.
+
+# Frameworks
+
+> Relayout's classes in React and Vue, and what rl-div needs there: class rather than className in React, isCustomElement in Vue, and the type imports.
+
+## The classes
+
+The classes are plain class names, so they work in a framework as in HTML, with no setup: `className="rl-row rl-gap-m"` in React, `class="rl-row rl-gap-m"` in Vue. Load `relayout.css` once, as in [Installation](/docs/install/).
+
+## `rl-div`
+
+An app whose markup is in the page needs only the classes. [`rl-div`](/docs/web-components/) is for markup inside a shadow root: an app mounted into one to keep its styles apart from the page’s, or a web component the app renders. It needs the script, and in React and Vue a setting and a type import.
+
+### React
+
+On `rl-div`, write `class`, which works in every version of React. React 19 turns `className` into `class` on a custom element too, but React 18 writes it as an attribute named `classname`, which does nothing:
+
+```jsx
+import '@relayoutui/relayout';
+
+
+export function Toolbar()
+{
+    return (
+        <rl-div class="rl-row rl-gap-m rl-padding-m">
+            <button>Save</button>
+            <rl-div class="rl-width-fill">Draft</rl-div>
+        </rl-div>
+    );
+}
+```
+
+For TypeScript, import the declaration of `rl-div` once, anywhere in the project:
+
+```ts
+import type {} from '@relayoutui/relayout/types/react';
+```
+
+Without it, TypeScript reports that `rl-div` doesn’t exist on `JSX.IntrinsicElements`.
+
+### Vue
+
+Vue looks for a component named `rl-div` unless it is told that the tag is a custom element. With Vite, that is a compiler option of the Vue plugin:
+
+vite.config.js
+
+```js
+import { defineConfig } from 'vite';
+import vue from '@vitejs/plugin-vue';
+
+
+export default defineConfig({
+    plugins: [vue({ template: { compilerOptions: { isCustomElement: tag => tag === 'rl-div' } } })],
+});
+```
+
+Then `rl-div` takes `class` and `:class` like any element:
+
+```html
+<rl-div :class="['rl-row', 'rl-gap-m']">
+    <button>Save</button>
+    <rl-div class="rl-width-fill">Draft</rl-div>
+</rl-div>
+```
+
+For `vue-tsc` and the editor, import the declaration of `rl-div` once, anywhere in the project:
+
+```ts
+import type {} from '@relayoutui/relayout/types/vue';
+```
+
+The two type paths hold types only, and nothing in them runs: the element registers with `import '@relayoutui/relayout'`.
+
+## Editors
+
+The package ships `custom-elements.json`, which describes `rl-div` for editors and tools that read a custom elements manifest.
+
+# Web components
+
+> <rl-div> takes Relayout's classes inside another component's shadow root, where the page's CSS doesn't reach. In the page, a plain div does the same.
+
+Element: `rl-div`
+
+A web component with a shadow root keeps the page’s CSS out of it, `relayout.css` included. A `<div class="rl-row rl-gap-m">` there is a plain block, with no row and no gap. `<rl-div>` carries the rules of Relayout’s classes with it, so inside a shadow root it takes the same classes, through the same `class` attribute:
+
+```html
+<rl-div class="rl-row rl-gap-m rl-padding-m rl-border">...</rl-div>
+```
+
+The rule:
+
+* **In the page**, use a plain `div`, or the HTML element that carries the meaning, with the classes.
+* **Inside a shadow root**, use `rl-div` for every element that carries an `rl-` class, not only for the layouts. A plain `div` there gets none of the page’s CSS.
+
+`rl-div` takes every class of Relayout: the layouts, the utilities, and the extras, the font and text classes too. A class does the same on a `div` in the page and on an `rl-div` in a shadow root. `rl-div` also works in the page, where it is never wrong, only not needed.
+
+## Loading
+
+The element reads its sizes and colors from the CSS custom properties that `relayout.css` defines, and they reach a shadow root from the page. So load the CSS in the page as in [Installation](/docs/install/), and the script beside it.
+
+From the CDN, where `0.8.2` is the version to load. The bundled file includes everything it needs, [Lit](https://lit.dev) too, so there is no other script to add:
+
+```html
+<script type="module" src="https://cdn.jsdelivr.net/npm/@relayoutui/relayout@0.8.2/dist/js/relayout.bundle.js"></script>
+```
+
+With `npm`, import the package once, anywhere in your code:
+
+```js
+import '@relayoutui/relayout';
+```
+
+The package depends on Lit, so npm installs it with the package, and your bundler includes one copy of Lit for your code and for Relayout.
+
+Loading the script registers `rl-div`. A page can load it more than once, such as two versions of Relayout or two apps that each bring it: the element stays as the first copy registered it, and the others add nothing. React and Vue need a setting and a type import: see [Frameworks](/docs/frameworks/).
+
+In the page, `relayout.css` styles the classes on `rl-div` as on any element, and makes a plain `rl-div` a block, so the page has its layout before the script runs, and nothing moves when it does. Inside a shadow root, the classes take effect once the script has run.
+
+## In a component
+
+The component’s own markup goes in its shadow root, with `rl-div` where it needs a class:
+
+```js
+class ProfileCard extends HTMLElement
+{
+    connectedCallback()
+    {
+        this.attachShadow({ mode: 'open' }).innerHTML = `
+            <rl-div class="rl-row rl-gap-m rl-padding-m rl-border rl-radius-m">
+                <img src="avatar.png" alt="" width="48" height="48">
+                <rl-div class="rl-column rl-gap-xs rl-width-fill">
+                    <strong>Ada Lovelace</strong>
+                    <rl-div class="rl-text-s rl-color-muted">Analyst</rl-div>
+                </rl-div>
+            </rl-div>`;
+    }
+}
+customElements.define('profile-card', ProfileCard);
+```
+
+What a layout sets on its children, such as [`rl-width-fill`](/docs/utilities/height/) in a row or the [divider](/docs/extras/divider/)’s direction, reaches every child of the `rl-div`. A child’s own classes need it to be an `rl-div` too: in the example, the middle column is one, so it is both a column and the part of the row that fills. An element that can’t be an `rl-div`, such as an `img` or an `input`, gets what its layout sets on it, and not the rules of its own classes, such as `box-sizing: border-box`.
+
+`hidden` hides an `rl-div`, as it hides any element, and an image inside one with `rl-frame`, and `hidden="until-found"` leaves the page’s find to reach it.
+
+## When the element matters
+
+A web component is an element of its own, so `rl-div` can’t be an `<article>`, a `<nav>`, a `<ul>` or a `<form>`. In the page, put the classes on the HTML element that carries the meaning:
+
+```html
+<article class="rl-column rl-gap-m rl-padding-l rl-border">
+    <h2>Title</h2>
+    <p>Text</p>
+</article>
+```
+
+Inside a shadow root, keep the HTML element, and put an `rl-div` with the classes inside it:
+
+```html
+<nav>
+    <rl-div class="rl-row rl-gap-m">
+        <a href="/">Home</a>
+        <a href="/docs/">Docs</a>
+    </rl-div>
+</nav>
+```
+
+## Versions
+
+Until 0.8.0 there were six elements, with a utility as an attribute: `<rl-row rl-gap-m>`. The [changelog](/docs/changelog/) says what to write instead.
