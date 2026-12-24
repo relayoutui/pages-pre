@@ -1,0 +1,22 @@
+# Relayout
+
+> Relayout is a CSS library that lays out pages with `rl-` classes. Four layouts set the direction, utilities adjust the positioning, and optional extras add borders, colors, fonts and shadows. Layouts adapt to the space they have.
+
+- Every class and custom property is on the [Reference](https://relayout.net/docs/reference/) page, built from the stylesheet of the latest release. A class that is not there does nothing and shows no error: `npx @relayoutui/relayout check src` lists each one in a project.
+- Where Relayout has no class, such as a change at a width or a set number of grid columns, a page writes CSS of its own: [Where it stops](https://relayout.net/docs/introduction/#where-it-stops).
+- For a coding agent, the agent skill teaches the classes, the rules that depend on the parent, and a loop of checking the names and looking at the page: [Agent skill](https://relayout.net/docs/agent-skill/).
+
+## Documentation Sets
+
+- [Abridged documentation](https://relayout.net/docs/llms-small.txt): a compact version of the documentation for Relayout, with non-essential content removed
+- [Complete documentation](https://relayout.net/docs/llms-full.txt): the full documentation for Relayout
+- [Getting started](https://relayout.net/docs/_llms-txt/getting-started.txt): the idea, installing, rl-div in a shadow root, React and Vue, composing pages with recipes, Relayout beside other CSS, and the agent skill
+- [Layouts](https://relayout.net/docs/_llms-txt/layouts.txt): the column, the row, the grid and the frame
+- [Utilities](https://relayout.net/docs/_llms-txt/utilities.txt): gap, alignment, justification, padding, wrapping, width, height, fill and scroll, and sticky
+- [Extras](https://relayout.net/docs/_llms-txt/extras.txt): borders, radius, dividers, the palette and dark mode, fonts and text, shadows and outlines
+- [Reference](https://relayout.net/docs/_llms-txt/reference.txt): every class and custom property, and the changes between versions
+
+## Notes
+
+- The complete documentation includes all content from the official documentation
+- The content is automatically generated from the same source as the official documentation
